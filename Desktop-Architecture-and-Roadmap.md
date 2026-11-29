@@ -165,6 +165,12 @@ flowchart TD
   T --> E[Attach version, hash, license and loader evidence to #38]
 ```
 
+### License eligibility gate — reviewed 2026-11-29
+
+The 2026 REDIST list covers Visual Studio Community, Professional, Enterprise, and Build Tools only when the distributor has a validly licensed edition and follows that edition's terms. It permits unmodified files from `VC\redist` while excluding `debug_nonredist` trees; Microsoft also limits distribution of the runtime package and individual binaries to licensed Visual Studio users. [Visual Studio 2026 REDIST list](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution), [runtime redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170).
+
+The installed `Visual Studio 18 Community` folder and a Microsoft signature do not establish Do-Zu's entitlement. Microsoft's [Visual Studio licensing guidance](https://www.microsoft.com/licensing/guidance/Visual-Studio) directs users to the Community license conditions and exact EULA. Keep the #38 licensing gate open until the release record captures the relied-on edition/SKU and channel, the qualifying license holder and eligibility, the applicable EULA/REDIST snapshot, and the unmodified file-to-REDIST mapping. Never put personal license keys or credentials in the repository. The exact 2026 EULA text has not yet been independently reviewed.
+
 ## References
 
 - [Project #6](https://github.com/orgs/Do-Zu/projects/6)
