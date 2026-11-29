@@ -75,7 +75,7 @@ flowchart TD
 
 ## Windows data-path verification sequence — 2026-11-29
 
-#34 remains In Progress; no acceptance criteria are complete. The Express desktop path-guard implementation is pushed on [branch `codex/issue-34-express-path-guards`](https://github.com/Do-Zu/dozu/tree/codex/issue-34-express-path-guards) at [commit `deac202`](https://github.com/Do-Zu/dozu/commit/deac202). The FastAPI shared-upload-root subset remains in [draft PR #59](https://github.com/Do-Zu/dozu/pull/59). This progress update adds no test results or acceptance credit.
+#34 remains In Progress; no acceptance criteria are complete. The Express desktop path-guard implementation is pushed on [branch `codex/issue-34-express-path-guards`](https://github.com/Do-Zu/dozu/tree/codex/issue-34-express-path-guards) at [commit `deac202`](https://github.com/Do-Zu/dozu/commit/deac202), with [draft PR #60](https://github.com/Do-Zu/dozu/pull/60) open and mergeable. The FastAPI shared-upload-root subset remains in [draft PR #59](https://github.com/Do-Zu/dozu/pull/59). This progress update adds no test results or acceptance credit.
 
 The original API guides are present at `apps/api/.github/skills/implement-guideline/SKILL.md` and `apps/api/.github/skills/implement-workflow/SKILL.md`; `apps/api/AGENTS.md` refers to those paths relative to `apps/api`. The earlier 404 came from checking those paths at the repository root, so no guide restoration was needed.
 
