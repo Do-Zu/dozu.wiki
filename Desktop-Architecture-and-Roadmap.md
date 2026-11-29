@@ -1,0 +1,77 @@
+# Local-first desktop architecture and roadmap
+
+_Last updated: 2026-11-29. The live work board is [Dozu Project #6](https://github.com/orgs/Do-Zu/projects/6); issue bodies are the acceptance criteria source._
+
+## Product and data boundary
+
+- **Windows x64 is v1.** macOS and Linux are later expansion targets.
+- Keep the complete existing website and its deployment behavior. Share source and business logic where practical; select explicit website and desktop runtime profiles.
+- The desktop is a personal, self-hosted thick client. The installer manages the UI and local services on the user's machine; there is no required central Do-Zu application backend, cloud database, or synchronization service.
+- Desktop data, files, progress, settings, and durable jobs live on the user's computer. Use local PostgreSQL and loopback-only service communication. Internet access is optional for real third-party features that need it.
+- Create one local owner automatically and unlock built-in features. Desktop sign-in, payment processing/subscriptions, and classroom flows are excluded; applicable local owner/admin tools remain. Website account, billing, and classroom behavior is unchanged.
+- Full-app backup/restore is **not a v1 requirement**. Safe in-place database upgrades and an uninstall choice to keep or delete app data remain required.
+
+## Recommended stack
+
+- **Desktop shell and supervisor:** Electron + TypeScript. It can host the retained web UI and manage Node, PostgreSQL, and Python processes without requiring users to install runtimes. It is the lower-risk fit for the existing Next.js/Express stack; Tauri would add a Rust host rewrite.
+- **UI:** existing Next.js application, packaged for Electron and also served to a local browser.
+- **API:** existing Express application using explicit local-desktop and website profiles; desktop binds to localhost and owns its service lifecycle.
+- **Database and durable jobs:** per-user PostgreSQL plus a PostgreSQL-backed BullMQ provider for desktop. Keep the website's current Redis provider and startup path unchanged.
+- **Embedding:** existing FastAPI service and pinned CPU model, bundled and supervised locally.
+- **Monorepo tooling:** pnpm workspaces and Turborepo for JavaScript; uv for Python tooling. Keep release resources, checksums, and license records in the repository.
+
+## Runtime flow
+
+The desktop shell starts local services, waits for health checks, then opens the retained UI. A localhost browser uses that same local API. Website hosting remains a separate deployment profile.
+
+```mermaid
+flowchart LR
+  E[Electron shell and supervisor] --> N[Packaged Next.js UI]
+  B[Local browser] --> N
+  N -->|localhost| X[Local Express API]
+  X --> P[(Per-user PostgreSQL)]
+  X --> Q[PostgreSQL-backed BullMQ jobs]
+  Q --> P
+  X --> F[Local FastAPI embedding service]
+  X -. optional internet .-> T[Real third-party APIs]
+  W[Website deployment] --> WR[Existing website API, DB and Redis profile]
+```
+
+## Delivery sequence
+
+1. **Requirements and baseline:** #2 requirements are recorded; #3 UI/backend/integration audit is complete.
+2. **Monorepo foundation:** #5 source import, #6 workspace/build graph, and #7 portable toolchains are complete. Keep the website build/deployment path working.
+3. **Local services:** finish Windows data ownership (#34) and per-user PostgreSQL/runtime bootstrap (#29); then implement the local API/owner/session and service lifecycle tasks.
+4. **Queue migration:** complete #51 first, then its five consumer tasks. Do not mark them In Progress until their listed prerequisites are ready.
+5. **Full app and release:** preserve the page inventory and validate real retained workflows, native Windows installation, upgrades, restart/shutdown and uninstall Keep/Delete. macOS/Linux follow after Windows evidence.
+
+## Issue #30 queue work packages
+
+All six are GitHub **Task** issues with the `task` label, and are in Project #6. They currently wait in Todo for their prerequisites; none is marked active or complete.
+
+| Issue | Work | Priority | Complexity | Depends on |
+| --- | --- | --- | --- | --- |
+| [#51](https://github.com/Do-Zu/dozu/issues/51) | PostgreSQL BullMQ for desktop; preserve website Redis | P0 | L | #29; #3 complete |
+| [#52](https://github.com/Do-Zu/dozu/issues/52) | Generation jobs, results/events, restart recovery | P0 | L | #51; #29; #14 |
+| [#53](https://github.com/Do-Zu/dozu/issues/53) | Durable schedule edits; disposable read cache | P1 | M | #51; #29; #14 |
+| [#54](https://github.com/Do-Zu/dozu/issues/54) | Atomic, restart-safe feature usage counters | P1 | M | #51; #29; #14 |
+| [#55](https://github.com/Do-Zu/dozu/issues/55) | Provider quota windows and cooldowns | P1 | M | #51; #29; #31 |
+| [#56](https://github.com/Do-Zu/dozu/issues/56) | Single-host notification presence | P1 | M | #51; #14 |
+
+#30 is the P0/XL aggregate acceptance gate. It closes after all six tasks and website Redis non-regression evidence pass. Current critical blocker: #29 local PostgreSQL; #3 baseline audit is complete.
+
+## How to read the board
+
+- **Task / Ticket:** the GitHub issue type and matching `task` or `ticket` label identify executable work versus a delivery outcome/decision.
+- **Status:** `status:waiting` means a planned prerequisite remains; `status:blocked` is for a specific unresolved impediment. Both sit in Todo/Block as configured on Project #6.
+- **Priority:** P0 is foundation work that unblocks implementation; P1 is required work after foundations; P2 is required supporting work later; P3 is future or optional scope.
+- **Complexity:** S is contained; M is bounded work across several modules; L crosses systems or requires broad/security/native verification; XL is an umbrella that must be split before execution.
+- Board fields include Phase, Depends on, and Blocker; assignees are only set when a real person owns the work.
+
+## References
+
+- [Project #6](https://github.com/orgs/Do-Zu/projects/6)
+- [Roadmap #1](https://github.com/Do-Zu/dozu/issues/1)
+- [Queue migration parent #30](https://github.com/Do-Zu/dozu/issues/30)
+- [Windows data ownership #34](https://github.com/Do-Zu/dozu/issues/34)
+- [Local database and durable jobs plan](https://github.com/Do-Zu/dozu/blob/codex/issue-34-windows-data-ownership/docs/plan/local-database-and-durable-jobs.md)
