@@ -9,7 +9,7 @@ _Last updated: 2026-11-29. The live work board is [Dozu Project #6](https://gith
 - The desktop is a personal, self-hosted thick client. The installer manages the UI and local services on the user's machine; there is no required central Do-Zu application backend, cloud database, or synchronization service.
 - Desktop data, files, progress, settings, and durable jobs live on the user's computer. Use local PostgreSQL and loopback-only service communication. Internet access is optional for real third-party features that need it.
 - Create one local owner automatically and unlock built-in features. Desktop sign-in, payment processing/subscriptions, and classroom flows are excluded; applicable local owner/admin tools remain. Website account, billing, and classroom behavior is unchanged.
-- Full-app backup/restore is **not a v1 requirement**. Safe in-place database upgrades and an uninstall choice to keep or delete app data remain required.
+- Full-app backup/restore is **not a v1 requirement**. Safe upgrades and uninstall Keep/Delete remain required; block an update before changing local data if its preflight or data-preserving migration recovery path is unverified.
 
 ## Recommended stack
 
