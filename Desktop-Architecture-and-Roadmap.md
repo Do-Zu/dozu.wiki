@@ -141,6 +141,30 @@ flowchart TD
   W --> R[Record traces, SBOM and notices in #38]
 ```
 
+### Microsoft servicing and versioned package candidate — reviewed 2026-11-29
+
+Microsoft currently recommends central deployment with the Redistributable package; merge modules are deprecated. Central deployment lets Microsoft service the runtime independently, so the Do-Zu uninstaller must not remove a shared runtime. App-local DLL deployment makes Do-Zu responsible for carrying servicing updates in application releases. See [Microsoft redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170).
+
+The versioned x64 URL `https://aka.ms/vs/18/release/14.50.35719/VC_redist.x64.exe` is listed by Microsoft's [Redistributable troubleshooting guide](https://learn.microsoft.com/en-us/cpp/windows/troubleshoot-vc-redistributable-installation-issues?view=msvc-170). The lifecycle FAQ lists v14.50.35710 as shipped with Visual Studio 2026 and supported through 2028-11-14. This is a package candidate only: its bytes, signature, exact version, hash, license basis, and compatibility with Do-Zu's production native closure still require controlled verification. Pin a versioned official artifact and never ship an unverified latest alias.
+
+If central deployment is chosen, NSIS must detect the installed x64 runtime and skip install when a compatible equal/newer version exists; install a missing or older runtime from the bundled package using `/install /passive /norestart`. This machine-wide install requires UAC/elevation, and the installer must handle its result/reboot codes. The user's elevation preference remains open.
+
+```mermaid
+flowchart TD
+  I[Trace staged native imports] --> L{Licensed source and REDIST basis approved?}
+  L -->|no or unknown| H[Hold #38 release gate]
+  L -->|yes| M{Approved deployment path?}
+  M -->|central package| D[Detect installed x64 CRT version]
+  D -->|equal or newer| P[Continue without downgrade]
+  D -->|missing or older| U[Install pinned bundled package; UAC required]
+  M -->|app-local DLLs| A[Bundle unmodified licensed DLLs]
+  U --> C[Never remove shared CRT on uninstall]
+  P --> T[Trace loaders on clean Windows 10/11]
+  A --> T
+  C --> T
+  T --> E[Attach version, hash, license and loader evidence to #38]
+```
+
 ## References
 
 - [Project #6](https://github.com/orgs/Do-Zu/projects/6)
