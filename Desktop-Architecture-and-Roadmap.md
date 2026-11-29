@@ -41,9 +41,37 @@ flowchart LR
 
 1. **Requirements and baseline:** #2 requirements are recorded; #3 UI/backend/integration audit is complete.
 2. **Monorepo foundation:** #5 source import, #6 workspace/build graph, and #7 portable toolchains are complete. Keep the website build/deployment path working.
-3. **Local services:** finish Windows data ownership (#34) and per-user PostgreSQL/runtime bootstrap (#29); then implement the local API/owner/session and service lifecycle tasks.
+3. **Local services:** complete the #34 data-path contract and service guards while #38 assembles Windows runtime evidence; then provision per-user PostgreSQL (#29), integrate the Electron data root (#12), and supervise local services/ACLs (#28). Use the ownership split below; all native path, ACL, lifecycle and uninstall requirements remain release gates.
 4. **Queue migration:** complete #51 first, then its five consumer tasks. Do not mark them In Progress until their listed prerequisites are ready.
 5. **Full app and release:** preserve the page inventory and validate real retained workflows, native Windows installation, upgrades, restart/shutdown and uninstall Keep/Delete. macOS/Linux follow after Windows evidence.
+
+## Data ownership ticket sequence — 2026-11-29
+
+The ownership work is split by the artifact each ticket produces or consumes; no Windows v1 requirement is removed.
+
+- [#34](https://github.com/Do-Zu/dozu/issues/34) produces the root/ownership contract, machine-readable cleanup manifest, and Express/FastAPI path-boundary enforcement.
+- [#12](https://github.com/Do-Zu/dozu/issues/12) resolves current-user Local AppData before Electron readiness, sets userData/sessionData, preserves website browser storage, and displays the real data location and usage.
+- [#28](https://github.com/Do-Zu/dozu/issues/28) creates the canonical data root, applies/verifies its Windows DACL before child startup, and passes the same root to PostgreSQL, API, embedding, logs, cache, and temp paths.
+- [#36](https://github.com/Do-Zu/dozu/issues/36) implements uninstall Keep/Delete by consuming #34's manifest after owned processes stop; v1 has no app-owned backup/restore flow (#35 is deferred).
+- [#22](https://github.com/Do-Zu/dozu/issues/22) verifies integrated Windows path, ACL, ownership, upgrade, and uninstall behavior; [#23](https://github.com/Do-Zu/dozu/issues/23) supplies the installer hooks and packaged runtime.
+
+
+The sequence has separate contract, host, supervisor, cleanup, and packaged-acceptance gates:
+
+
+
+```mermaid
+flowchart TD
+  C["#34: path contract, ownership manifest, API/FastAPI guards"] --> H["#12: resolve Local AppData; set userData/sessionData; show location/size"]
+  H --> S["#28: create root and verify Windows DACL before startup; pass one root to services"]
+  C --> D["#29: per-user PostgreSQL under the contract root; waits on #34 and #38"]
+  D --> S
+  C --> U["#36: Keep/Delete consumes manifest; backup/restore deferred"]
+  S --> U
+  I["#23: Windows installer lifecycle"] --> U
+  I --> V["#22: verify native packaged path, ACL, ownership and uninstall gates"]
+  U --> V
+```
 
 ## Issue #30 queue work packages
 
