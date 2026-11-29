@@ -75,11 +75,15 @@ flowchart TD
 
 ## Windows data-path verification sequence — 2026-11-29
 
-#34 remains In Progress. The following checks are planned; this update adds no test results or acceptance credit:
+#34 remains In Progress; no acceptance criteria are complete. The Express desktop path-guard implementation is pushed on [branch `codex/issue-34-express-path-guards`](https://github.com/Do-Zu/dozu/tree/codex/issue-34-express-path-guards) at [commit `deac202`](https://github.com/Do-Zu/dozu/commit/deac202). The FastAPI shared-upload-root subset remains in [draft PR #59](https://github.com/Do-Zu/dozu/pull/59). This progress update adds no test results or acceptance credit.
 
-1. Confirm desktop profile/root requirements and website path/upload regression.
-2. On real Windows volumes, check ordinary directories, Unicode and space paths, junction/reparse rejection, native query failures, and long paths.
-3. Exercise retained Express and FastAPI file operations against owned and outside-root fixtures, and characterize path replacement races.
+The original API guides are present at `apps/api/.github/skills/implement-guideline/SKILL.md` and `apps/api/.github/skills/implement-workflow/SKILL.md`; `apps/api/AGENTS.md` refers to those paths relative to `apps/api`. The earlier 404 came from checking those paths at the repository root, so no guide restoration was needed.
+
+Remaining checks:
+
+1. On real Windows volumes, check ordinary directories, Unicode and space paths, junction/reparse rejection, native query failures, and long paths.
+2. Exercise retained Express and FastAPI file operations against owned and outside-root fixtures, and characterize path replacement races.
+3. Verify website path/upload regression and run typecheck after the API changes.
 4. In packaged Windows 10/11 runs, verify Electron Local AppData, per-user ACL isolation, immutable resources, restart/upgrade preservation, and uninstall Keep/Delete.
 
 Real packaged path, ACL, user-isolation, lifecycle, and race evidence remains with #22/#23 and the implementation owners (#12/#28/#34/#36). Stubbed native responses are helper-branch evidence only. Full-app backup/restore remains deferred beyond v1 in #35.
@@ -145,7 +149,7 @@ flowchart TD
 
 Microsoft currently recommends central deployment with the Redistributable package; merge modules are deprecated. Central deployment lets Microsoft service the runtime independently, so the Do-Zu uninstaller must not remove a shared runtime. App-local DLL deployment makes Do-Zu responsible for carrying servicing updates in application releases. See [Microsoft redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170).
 
-The versioned x64 URL `https://aka.ms/vs/18/release/14.50.35719/VC_redist.x64.exe` is listed by Microsoft's [Redistributable troubleshooting guide](https://learn.microsoft.com/en-us/cpp/windows/troubleshoot-vc-redistributable-installation-issues?view=msvc-170). The lifecycle FAQ lists v14.50.35710 as shipped with Visual Studio 2026 and supported through 2028-11-14. This is a package candidate only: its bytes, signature, exact version, hash, license basis, and compatibility with Do-Zu's production native closure still require controlled verification. Pin a versioned official artifact and never ship an unverified latest alias.
+The versioned x64 URL `https://aka.ms/vs/18/release/14.50.35719/VC_redist.x64.exe` is listed by Microsoft's [Redistributable troubleshooting guide](https://learn.microsoft.com/en-us/cpp/windows/troubleshoot-vc-redistributable-installation-issues?view=msvc-170). The lifecycle FAQ lists v14.50.35710 as shipped with Visual Studio 2026 and supported through 2028-11-14. Static inspection on 2026-11-29 verified a 18,558,944-byte file, product/file version `14.50.35719.0`, SHA-256 `8995548dfffcde7c49987029c764355612ba6850ee09a7b6f0fddc85bdc5c280`, and a valid Authenticode signature from Microsoft Corporation. The package was not executed or installed. These checks identify a pinned candidate; redistribution eligibility, compatibility with Do-Zu's production native closure, and clean-machine install/loader behavior remain open. Pin a versioned official artifact and never ship an unverified latest alias.
 
 If central deployment is chosen, NSIS must detect the installed x64 runtime and skip install when a compatible equal/newer version exists; install a missing or older runtime from the bundled package using `/install /passive /norestart`. This machine-wide install requires UAC/elevation, and the installer must handle its result/reboot codes. The user's elevation preference remains open.
 
