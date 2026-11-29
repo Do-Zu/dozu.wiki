@@ -125,48 +125,45 @@ Issue [#38](https://github.com/Do-Zu/dozu/issues/38) still has an open Windows C
 
 [Microsoft's Visual Studio 2026 distributable-code list](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution) allows users with a validly licensed Visual Studio edition to redistribute unmodified files from `VC\redist`, subject to the applicable license terms, and excludes `debug_nonredist`. [Microsoft's runtime redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170) limits distribution to licensed Visual Studio users. The candidate directory looks like an eligible source location, but its installed edition's license and file-by-file REDIST basis are not recorded. The manifest is not a legal clearance.
 
-### Packaging choice still open
+### Selected deployment: central `vc_redist`
 
-- Evaluate bundling a pinned, supported x64 `vc_redist` package inside NSIS and running it offline during installation. Central deployment lets Microsoft service the runtime independently; the installer must include the package and must not download it on first launch.
-- If v1 must install per-user without elevation, evaluate app-local deployment of unmodified, licensed runtime files beside each executable that needs them. This keeps the runtime app-owned, but requires app releases to carry servicing updates.
-- Keep #38 open until the release build maps native imports to required CRT files, records the licensed source and notices, ties the exact artifact/hash to the SBOM, and proves loader resolution for all packaged workers on clean Windows 10 22H2 and Windows 11 x64 machines without Visual Studio or developer runtimes.
+The user selected the central Microsoft `vc_redist` installer for Windows x64 and accepts that installation may require UAC/elevation. Bundle the pinned `14.50.35719.0` candidate in NSIS and install it locally during setup when no compatible equal or newer x64 runtime is present. Do not downgrade an equal/newer runtime, silently switch to app-local DLLs if setup is denied, or remove the shared runtime during Do-Zu uninstall.
 
-The exact `vc_redist.x64.exe` version and hash should be selected at release assembly against the supported production toolchain and security baseline; see [Microsoft's supported downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
+This is the selected implementation direction, not release clearance. Keep #38 open until the exact licensed Visual Studio REDIST source and file mapping are recorded, production imports are mapped, NSIS version/UAC/error/reboot behavior is verified, and loader resolution is proven on clean Windows 10 22H2 and Windows 11 x64 machines.
 
 ```mermaid
 flowchart TD
-  I[Inventory actual staged native imports] --> L{Licensed source and REDIST basis recorded?}
-  L -->|no| H[Hold release gate; keep #38 open]
-  L -->|yes| D{Choose deployment strategy}
-  D -->|bundled x64 package| C[Pin and include official vc_redist in NSIS]
-  D -->|app-local DLLs| A[Pin licensed unmodified files beside each executable]
-  C --> W[Run clean Windows 10 22H2 and Windows 11 loader checks]
-  A --> W
-  W --> R[Record traces, SBOM and notices in #38]
+  I[Map staged native imports] --> L{Licensed REDIST source and file mapping verified?}
+  L -->|no| H[Hold #38 release gate]
+  L -->|yes| D[Detect installed x64 CRT version]
+  D -->|equal or newer| P[Continue without downgrade]
+  D -->|missing or older| U[Run bundled vc_redist; UAC may be required]
+  U --> R[Check installer exit and reboot result]
+  P --> W[Verify loader resolution on clean Windows 10/11]
+  R --> W
+  W --> X[Never remove shared CRT during Do-Zu uninstall]
 ```
 
-### Microsoft servicing and versioned package candidate — reviewed 2026-11-29
+### Pinned package and installer behavior — selected 2026-11-29
 
 Microsoft currently recommends central deployment with the Redistributable package; merge modules are deprecated. Central deployment lets Microsoft service the runtime independently, so the Do-Zu uninstaller must not remove a shared runtime. App-local DLL deployment makes Do-Zu responsible for carrying servicing updates in application releases. See [Microsoft redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170).
 
-The versioned x64 URL `https://aka.ms/vs/18/release/14.50.35719/VC_redist.x64.exe` is listed by Microsoft's [Redistributable troubleshooting guide](https://learn.microsoft.com/en-us/cpp/windows/troubleshoot-vc-redistributable-installation-issues?view=msvc-170). The lifecycle FAQ lists v14.50.35710 as shipped with Visual Studio 2026 and supported through 2028-11-14. Static inspection on 2026-11-29 verified a 18,558,944-byte file, product/file version `14.50.35719.0`, SHA-256 `8995548dfffcde7c49987029c764355612ba6850ee09a7b6f0fddc85bdc5c280`, and a valid Authenticode signature from Microsoft Corporation. The package was not executed or installed. These checks identify a pinned candidate; redistribution eligibility, compatibility with Do-Zu's production native closure, and clean-machine install/loader behavior remain open. Pin a versioned official artifact and never ship an unverified latest alias.
+The versioned x64 URL `https://aka.ms/vs/18/release/14.50.35719/VC_redist.x64.exe` is listed by Microsoft's [Redistributable troubleshooting guide](https://learn.microsoft.com/en-us/cpp/windows/troubleshoot-vc-redistributable-installation-issues?view=msvc-170). The lifecycle FAQ lists v14.50.35710 as shipped with Visual Studio 2026 and supported through 2028-11-14. Static inspection on 2026-11-29 verified a 18,558,944-byte file, product/file version `14.50.35719.0`, SHA-256 `8995548dfffcde7c49987029c764355612ba6850ee09a7b6f0fddc85bdc5c280`, and a valid Authenticode signature from Microsoft Corporation. The package was not executed or installed. These checks identify a pinned candidate; see the [machine-readable package record](https://github.com/Do-Zu/dozu/blob/codex/issue-38-runtime-manifests/resources/manifests/microsoft-vc-redist-package-candidate.json). Redistribution eligibility, compatibility with Do-Zu's production native closure, and clean-machine install/loader behavior remain open. Pin a versioned official artifact and never ship an unverified latest alias.
 
-If central deployment is chosen, NSIS must detect the installed x64 runtime and skip install when a compatible equal/newer version exists; install a missing or older runtime from the bundled package using `/install /passive /norestart`. This machine-wide install requires UAC/elevation, and the installer must handle its result/reboot codes. The user's elevation preference remains open.
+Under the selected central deployment, NSIS must detect the installed x64 runtime and skip installation when a compatible equal/newer version exists; install a missing or older runtime from the bundled package using `/install /passive /norestart`. The user accepts that UAC/elevation may be required. Verify installer exit and reboot handling; if elevation is denied or installation fails, stop setup with an actionable error. Do not silently fall back to app-local DLLs, and never remove the shared runtime during uninstall.
 
 ```mermaid
 flowchart TD
   I[Trace staged native imports] --> L{Licensed source and REDIST basis approved?}
   L -->|no or unknown| H[Hold #38 release gate]
-  L -->|yes| M{Approved deployment path?}
-  M -->|central package| D[Detect installed x64 CRT version]
+  L -->|yes| D[Detect installed x64 CRT version]
   D -->|equal or newer| P[Continue without downgrade]
-  D -->|missing or older| U[Install pinned bundled package; UAC required]
-  M -->|app-local DLLs| A[Bundle unmodified licensed DLLs]
-  U --> C[Never remove shared CRT on uninstall]
+  D -->|missing or older| U[Install pinned bundled package; UAC may be required]
+  U --> V[Handle exit and reboot codes]
   P --> T[Trace loaders on clean Windows 10/11]
-  A --> T
-  C --> T
-  T --> E[Attach version, hash, license and loader evidence to #38]
+  V --> T
+  T --> C[Never remove shared CRT on uninstall]
+  C --> E[Attach version, hash, license and loader evidence to #38]
 ```
 
 ### License eligibility gate — reviewed 2026-11-29
