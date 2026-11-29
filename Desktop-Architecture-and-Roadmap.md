@@ -115,6 +115,32 @@ All six are GitHub **Task** issues with the `task` label, and are in Project #6.
 - **Complexity:** S is contained; M is bounded work across several modules; L crosses systems or requires broad/security/native verification; XL is an umbrella that must be split before execution.
 - Board fields include Phase, Depends on, and Blocker; assignees are only set when a real person owns the work.
 
+## Windows CRT redistribution gate — 2026-11-29
+
+Issue [#38](https://github.com/Do-Zu/dozu/issues/38) still has an open Windows CRT/loader gate. The candidate inventory in [PR #58](https://github.com/Do-Zu/dozu/blob/ec9f59bda0e9ced986ed73c9c5a3b4471fa58ded/resources/manifests/microsoft-crt-candidate.json) identifies ten x64 DLLs from `Visual Studio 18 Community/VC/Redist/MSVC/14.44.35112/x64/Microsoft.VC143.CRT`. The files report product version `14.44.35211.0`, per-file hashes, and valid Microsoft Authenticode signatures. The manifest is explicitly candidate-only and not redistributed; the target manifest has no release resource manifest or clean-machine results, and the candidate branch has no CRT license-evidence row.
+
+[Microsoft's Visual Studio 2026 distributable-code list](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution) allows users with a validly licensed Visual Studio edition to redistribute unmodified files from `VC\redist`, subject to the applicable license terms, and excludes `debug_nonredist`. [Microsoft's runtime redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170) limits distribution to licensed Visual Studio users. The candidate directory looks like an eligible source location, but its installed edition's license and file-by-file REDIST basis are not recorded. The manifest is not a legal clearance.
+
+### Packaging choice still open
+
+- Evaluate bundling a pinned, supported x64 `vc_redist` package inside NSIS and running it offline during installation. Central deployment lets Microsoft service the runtime independently; the installer must include the package and must not download it on first launch.
+- If v1 must install per-user without elevation, evaluate app-local deployment of unmodified, licensed runtime files beside each executable that needs them. This keeps the runtime app-owned, but requires app releases to carry servicing updates.
+- Keep #38 open until the release build maps native imports to required CRT files, records the licensed source and notices, ties the exact artifact/hash to the SBOM, and proves loader resolution for all packaged workers on clean Windows 10 22H2 and Windows 11 x64 machines without Visual Studio or developer runtimes.
+
+The exact `vc_redist.x64.exe` version and hash should be selected at release assembly against the supported production toolchain and security baseline; see [Microsoft's supported downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
+
+```mermaid
+flowchart TD
+  I[Inventory actual staged native imports] --> L{Licensed source and REDIST basis recorded?}
+  L -->|no| H[Hold release gate; keep #38 open]
+  L -->|yes| D{Choose deployment strategy}
+  D -->|bundled x64 package| C[Pin and include official vc_redist in NSIS]
+  D -->|app-local DLLs| A[Pin licensed unmodified files beside each executable]
+  C --> W[Run clean Windows 10 22H2 and Windows 11 loader checks]
+  A --> W
+  W --> R[Record traces, SBOM and notices in #38]
+```
+
 ## References
 
 - [Project #6](https://github.com/orgs/Do-Zu/projects/6)
