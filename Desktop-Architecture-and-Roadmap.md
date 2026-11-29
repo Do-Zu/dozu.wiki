@@ -74,4 +74,4 @@ All six are GitHub **Task** issues with the `task` label, and are in Project #6.
 - [Roadmap #1](https://github.com/Do-Zu/dozu/issues/1)
 - [Queue migration parent #30](https://github.com/Do-Zu/dozu/issues/30)
 - [Windows data ownership #34](https://github.com/Do-Zu/dozu/issues/34)
-- [Local database and durable jobs plan](https://github.com/Do-Zu/dozu/blob/codex/issue-34-windows-data-ownership/docs/plan/local-database-and-durable-jobs.md)
+- Local database and durable jobs plan: `docs/plan/local-database-and-durable-jobs.md` (repository worktree).
