@@ -121,4 +121,4 @@ All six are GitHub **Task** issues with the `task` label, and are in Project #6.
 - [Roadmap #1](https://github.com/Do-Zu/dozu/issues/1)
 - [Queue migration parent #30](https://github.com/Do-Zu/dozu/issues/30)
 - [Windows data ownership #34](https://github.com/Do-Zu/dozu/issues/34)
-- Local database and durable jobs plan: `docs/plan/local-database-and-durable-jobs.md` (repository worktree).
+- Implementation plan index (draft PR #57): [docs/plan/README.md](https://github.com/Do-Zu/dozu/blob/codex/desktop-implementation-plans/docs/plan/README.md). The PR is documentation-only; all 14 plans include Mermaid flow diagrams.
