@@ -73,6 +73,25 @@ flowchart TD
   U --> V
 ```
 
+## Windows data-path verification sequence — 2026-11-29
+
+#34 remains In Progress. The following checks are planned; this update adds no test results or acceptance credit:
+
+1. Confirm desktop profile/root requirements and website path/upload regression.
+2. On real Windows volumes, check ordinary directories, Unicode and space paths, junction/reparse rejection, native query failures, and long paths.
+3. Exercise retained Express and FastAPI file operations against owned and outside-root fixtures, and characterize path replacement races.
+4. In packaged Windows 10/11 runs, verify Electron Local AppData, per-user ACL isolation, immutable resources, restart/upgrade preservation, and uninstall Keep/Delete.
+
+Real packaged path, ACL, user-isolation, lifecycle, and race evidence remains with #22/#23 and the implementation owners (#12/#28/#34/#36). Stubbed native responses are helper-branch evidence only. Full-app backup/restore remains deferred beyond v1 in #35.
+
+```mermaid
+flowchart LR
+  A[Desktop profile and website regression] --> B[Real Windows path and reparse checks]
+  B --> C[Express and FastAPI file-operation evidence]
+  C --> D[Electron Local AppData and ACL integration]
+  D --> E[Packaged upgrade and Keep/Delete evidence]
+```
+
 ## Issue #30 queue work packages
 
 All six are GitHub **Task** issues with the `task` label, and are in Project #6. They currently wait in Todo for their prerequisites; none is marked active or complete.
