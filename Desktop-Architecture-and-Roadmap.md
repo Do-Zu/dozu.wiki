@@ -178,3 +178,4 @@ The installed `Visual Studio 18 Community` folder and a Microsoft signature do n
 - [Queue migration parent #30](https://github.com/Do-Zu/dozu/issues/30)
 - [Windows data ownership #34](https://github.com/Do-Zu/dozu/issues/34)
 - Implementation plan index (draft PR #57): [docs/plan/README.md](https://github.com/Do-Zu/dozu/blob/codex/desktop-implementation-plans/docs/plan/README.md). The PR is documentation-only; all 14 plans include Mermaid flow diagrams.
+- Approved Windows v1 scope and architecture plan (including the backup/export/restore deferral): [docs/plan/desktop-v1-scope.md](https://github.com/Do-Zu/dozu/blob/codex/desktop-implementation-plans/docs/plan/desktop-v1-scope.md) in documentation PR #57.
